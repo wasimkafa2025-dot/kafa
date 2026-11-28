@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Task } from '../types';
 import { getLocalDateStr, getMonthNameFromDateStr } from '../lib/dateUtils';
+import { checkEnglishSpellingAndPhrases, SpellIssue } from '../lib/spellcheck';
+import { SpellCheckBanner } from './SpellCheckBanner';
 import { Calendar, Clock, Tag, ArrowRight, Save, RotateCcw, Mic, MicOff, CalendarDays, CalendarRange } from 'lucide-react';
 
 interface TaskFormProps {
@@ -38,6 +40,28 @@ export const TaskForm: React.FC<TaskFormProps> = ({
     return 'km-KH';
   });
   const recognitionRef = React.useRef<any>(null);
+  const [spellRefreshKey, setSpellRefreshKey] = useState(0);
+
+  const titleIssues = useMemo(
+    () => checkEnglishSpellingAndPhrases(taskName),
+    [taskName, spellRefreshKey]
+  );
+
+  const descIssues = useMemo(
+    () => checkEnglishSpellingAndPhrases(description),
+    [description, spellRefreshKey]
+  );
+
+  const applySpellFix = (
+    setter: React.Dispatch<React.SetStateAction<string>>,
+    currentText: string,
+    issue: SpellIssue,
+    replacement: string
+  ) => {
+    const updated =
+      currentText.slice(0, issue.start) + replacement + currentText.slice(issue.end);
+    setter(updated);
+  };
 
   useEffect(() => {
     return () => {
@@ -251,14 +275,33 @@ export const TaskForm: React.FC<TaskFormProps> = ({
       {/* Main interactive form */}
       <form onSubmit={handleFormSubmit} className="space-y-4">
         <div>
-          <label className="block text-[11px] font-bold text-gray-400 dark:text-gray-500 mb-1 uppercase tracking-wider">TASK/OBJECTIVE TITLE</label>
+          <div className="flex items-center justify-between mb-1">
+            <label className="block text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">TASK/OBJECTIVE TITLE</label>
+            {titleIssues.length > 0 && (
+              <span className="text-[10px] font-semibold text-red-500">
+                {titleIssues.length} English spelling/phrase {titleIssues.length === 1 ? 'issue' : 'issues'}
+              </span>
+            )}
+          </div>
           <input 
             type="text" 
             required 
+            spellCheck={true}
+            lang="en"
             value={taskName}
             onChange={(e) => setTaskName(e.target.value)}
             placeholder="What needs to be done?" 
-            className={`w-full px-3.5 py-2.5 border border-gray-200 rounded-lg dark:bg-[#0c1a30] dark:border-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-500 text-sm ${speechLang === 'km-KH' ? 'font-khmer' : ''}`}
+            className={`w-full px-3.5 py-2.5 border rounded-lg dark:bg-[#0c1a30] dark:text-white focus:outline-none focus:ring-2 text-sm ${
+              titleIssues.length > 0
+                ? 'border-red-400 dark:border-red-500/60 focus:ring-red-400'
+                : 'border-gray-200 dark:border-slate-800 focus:ring-gold-500'
+            } ${speechLang === 'km-KH' ? 'font-khmer' : ''}`}
+          />
+          <SpellCheckBanner
+            text={taskName}
+            issues={titleIssues}
+            onApplyFix={(issue, rep) => applySpellFix(setTaskName, taskName, issue, rep)}
+            onIgnoreWord={() => setSpellRefreshKey(k => k + 1)}
           />
         </div>
 
@@ -321,10 +364,22 @@ export const TaskForm: React.FC<TaskFormProps> = ({
           </div>
           <textarea 
             rows={2} 
+            spellCheck={true}
+            lang="en"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Enter task context, milestones or checklist items..." 
-            className={`w-full px-3.5 py-2 border border-gray-200 rounded-lg dark:bg-[#0c1a30] dark:border-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-500 text-xs resize-none ${speechLang === 'km-KH' ? 'font-khmer' : ''}`}
+            className={`w-full px-3.5 py-2 border rounded-lg dark:bg-[#0c1a30] dark:text-white focus:outline-none focus:ring-2 text-xs resize-none ${
+              descIssues.length > 0
+                ? 'border-red-400 dark:border-red-500/60 focus:ring-red-400'
+                : 'border-gray-200 dark:border-slate-800 focus:ring-gold-500'
+            } ${speechLang === 'km-KH' ? 'font-khmer' : ''}`}
+          />
+          <SpellCheckBanner
+            text={description}
+            issues={descIssues}
+            onApplyFix={(issue, rep) => applySpellFix(setDescription, description, issue, rep)}
+            onIgnoreWord={() => setSpellRefreshKey(k => k + 1)}
           />
         </div>
 
