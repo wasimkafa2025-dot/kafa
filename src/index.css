@@ -435,7 +435,42 @@ input:focus, textarea:focus, select:focus {
     background: white !important;
     color: black !important;
   }
-  aside, header, #ai-chat-fab, #ai-chat-panel, .modal-close-btn, #toasts-container {
+  aside, header, #ai-chat-fab, #ai-chat-panel, .modal-close-btn, #toasts-container, .mobile-bottom-nav {
     display: none !important;
+  }
+}
+
+/* ======================================================== */
+/* MOBILE & MULTI-DEVICE RESPONSIVE ENHANCEMENTS            */
+/* ======================================================== */
+html, body {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
+}
+
+button, a, select, input, textarea, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Safe area padding helpers for notched phones & gesture bars */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Prevent iOS Safari auto-zoom on inputs & improve mobile touch targets */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .custom-scrollbar {
+    -webkit-overflow-scrolling: touch;
   }
 }

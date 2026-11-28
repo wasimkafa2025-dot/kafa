@@ -1895,20 +1895,28 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
       
       {/* ================= COLLAPSIBLE SIDEBAR ================= */}
       <aside 
-        className={`bg-white border-r border-gray-100 flex-shrink-0 flex flex-col transition-all duration-300 z-50 fixed md:sticky top-0 h-screen dark:bg-[#112240] dark:border-gold-500/10 shadow-sm
-          ${sidebarCollapsed ? 'w-20' : 'w-64'} 
+        className={`bg-white border-r border-gray-100 flex-shrink-0 flex flex-col transition-all duration-300 z-50 fixed md:sticky top-0 h-[100dvh] dark:bg-[#112240] dark:border-gold-500/10 shadow-lg md:shadow-sm
+          w-[280px] max-w-[85vw] ${sidebarCollapsed ? 'md:w-20' : 'md:w-64'} 
           ${mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
       >
         {/* Brand logo banner */}
-        <div className="flex-shrink-0 p-6 flex items-center justify-between border-b border-gray-100 dark:border-gold-500/10">
+        <div className="flex-shrink-0 p-5 md:p-6 flex items-center justify-between border-b border-gray-100 dark:border-gold-500/10">
           <div className="flex items-center gap-2.5 overflow-hidden select-none">
             <span className="font-serif font-bold text-2xl tracking-widest text-[#C59B27] whitespace-nowrap">TASKCAL</span>
           </div>
           <button 
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-400 hover:text-gray-600 cursor-pointer hidden md:block"
+            aria-label="Toggle sidebar"
           >
             {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          </button>
+          <button 
+            onClick={() => setMobileSidebarOpen(false)}
+            className="p-2 -mr-1 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 dark:text-gold-500 cursor-pointer md:hidden"
+            aria-label="Close menu"
+          >
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -2084,24 +2092,28 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
       <main className="flex-1 flex flex-col min-w-0">
         
         {/* Header toolbar */}
-        <header className="sticky top-0 bg-white/95 dark:bg-[#0B1F3A]/95 backdrop-blur-md border-b border-gray-100 dark:border-gold-500/10 z-30 px-6 py-4 flex items-center justify-between shadow-sm select-none">
-          <div className="flex items-center gap-3.5">
+        <header className="sticky top-0 bg-white/95 dark:bg-[#0B1F3A]/95 backdrop-blur-md border-b border-gray-100 dark:border-gold-500/10 z-30 px-3 sm:px-6 py-3 sm:py-4 pt-safe flex items-center justify-between gap-2 shadow-sm select-none">
+          <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
             <button 
               onClick={() => setMobileSidebarOpen(true)}
-              className="p-1.5 -ml-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-gold-500 md:hidden cursor-pointer"
+              className="p-2 -ml-1 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-gold-500 md:hidden cursor-pointer shrink-0"
+              aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             
-            <div>
-              <h1 className="font-serif font-bold text-lg md:text-xl tracking-widest text-[#1f2937] dark:text-[#E2E8F0] uppercase">
+            <div className="min-w-0">
+              <h1 className="font-serif font-bold text-sm sm:text-lg md:text-xl tracking-wider sm:tracking-widest text-[#1f2937] dark:text-[#E2E8F0] uppercase truncate">
                 {activeView.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
               </h1>
+              <p className="sm:hidden text-[10px] text-[#C59B27] font-medium font-khmer truncate">
+                {liveKhmerDate}
+              </p>
             </div>
           </div>
 
           {/* User information & Calendar states */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 shrink-0">
             <div className="text-right hidden sm:flex flex-col items-end">
               <span id="header-date" className="text-sm font-semibold text-gray-800 dark:text-gold-500">
                 {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
@@ -2113,7 +2125,7 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
 
             {/* Connection Status Indicator */}
             <div 
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-semibold transition-all select-none ${
+              className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-1 rounded-full border text-[11px] font-semibold transition-all select-none ${
                 isOnline 
                   ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:bg-emerald-500/5 dark:text-emerald-400 dark:border-emerald-500/10' 
                   : 'bg-red-500/10 text-red-600 border-red-500/20 dark:bg-red-500/5 dark:text-red-400 dark:border-red-500/10 animate-pulse'
@@ -2121,7 +2133,7 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
               title={isOnline ? "Connected and synchronized with Cloud Firestore database" : "Working offline - updates are saved locally and will auto-sync once restored"}
             >
               {isOnline ? <Wifi className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> : <WifiOff className="w-3.5 h-3.5 text-red-500 shrink-0" />}
-              <span className="hidden md:inline">{isOnline ? 'Cloud Synced' : 'Offline Mode'}</span>
+              <span className="hidden lg:inline">{isOnline ? 'Cloud Synced' : 'Offline Mode'}</span>
             </div>
 
             {/* Google Sheets Backend Quick Sync Button & Badge */}
@@ -2129,11 +2141,11 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
               type="button"
               onClick={handleQuickSyncGoogleSheets}
               disabled={isSheetsSyncing}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-semibold transition-all cursor-pointer bg-emerald-500/10 text-emerald-700 border-emerald-500/20 hover:bg-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20 active:scale-95 select-none"
+              className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-1 rounded-full border text-[11px] font-semibold transition-all cursor-pointer bg-emerald-500/10 text-emerald-700 border-emerald-500/20 hover:bg-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20 active:scale-95 select-none"
               title="Backend Google Sheet is connected. Click to immediately sync all tasks to your Google Sheet spreadsheet."
             >
               <FileSpreadsheet className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${isSheetsSyncing ? 'animate-spin' : ''}`} />
-              <span className="hidden md:inline">{isSheetsSyncing ? 'Syncing...' : 'Sheet Synced'}</span>
+              <span className="hidden lg:inline">{isSheetsSyncing ? 'Syncing...' : 'Sheet Synced'}</span>
             </button>
 
             <button 
@@ -2141,7 +2153,7 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
               className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 dark:text-gold-500 transition-colors cursor-pointer"
               title="កែសម្រួលពណ៌ប្រព័ន្ធ ថ្ងៃ / យប់ (Customize Theme Colors)"
             >
-              <Palette className="w-5 h-5 text-amber-500" />
+              <Palette className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-500" />
             </button>
 
             <button 
@@ -2149,10 +2161,10 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
               className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 dark:text-gold-500 transition-colors cursor-pointer"
               title="Toggle theme mode"
             >
-              {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+              {theme === 'light' ? <Moon className="w-4.5 h-4.5 sm:w-5 sm:h-5" /> : <Sun className="w-4.5 h-4.5 sm:w-5 sm:h-5" />}
             </button>
 
-            <div className="h-6 w-px bg-gray-100 dark:bg-gold-500/15"></div>
+            <div className="hidden sm:block h-6 w-px bg-gray-100 dark:bg-gold-500/15"></div>
 
             <button 
               onClick={() => {
@@ -2161,25 +2173,26 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
                 else if (activeView === 'yearly-tasks') defaultType = 'yearly';
                 setQuickAddModal({ open: true, type: defaultType });
               }}
-              className="bg-[#C59B27] hover:bg-[#A8801B] text-white px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-amber-500/10 active:scale-95 transition-all cursor-pointer"
+              className="bg-[#C59B27] hover:bg-[#A8801B] text-white px-3 py-2 sm:px-5 sm:py-2.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-amber-500/10 active:scale-95 transition-all cursor-pointer"
+              aria-label="New Entry"
             >
               <Plus className="w-4 h-4" />
-              <span>New Entry</span>
+              <span className="hidden sm:inline">New Entry</span>
             </button>
           </div>
         </header>
 
         {/* View Deck Panel */}
-        <div id="view-deck" className="p-4 md:p-8 flex-1">
+        <div id="view-deck" className="p-3 sm:p-5 md:p-8 pb-24 md:pb-8 flex-1">
           
           {/* ================= VIEW: DASHBOARD ================= */}
           {activeView === 'dashboard' && (
-            <div className="space-y-8 animate-fade-in">
+            <div className="space-y-5 sm:space-y-8 animate-fade-in">
               {/* Welcome banner */}
-              <div className="bg-gradient-to-r from-gold-500 to-amber-500 rounded-3xl p-6 md:p-8 text-slate-900 relative overflow-hidden shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="bg-gradient-to-r from-gold-500 to-amber-500 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 text-slate-900 relative overflow-hidden shadow-lg flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
                 <div className="relative z-10 text-center md:text-left space-y-2">
-                  <h1 className="font-display text-2xl md:text-3xl font-bold">{getTimeOfDayGreeting().text}, {currentUser}!</h1>
-                  <p className="text-slate-800 text-xs md:text-sm max-w-md leading-relaxed">
+                  <h1 className="font-display text-xl sm:text-2xl md:text-3xl font-bold">{getTimeOfDayGreeting().text}, {currentUser}!</h1>
+                  <p className="text-slate-800 text-xs sm:text-sm max-w-md leading-relaxed">
                     You have executed <span className="font-bold bg-white px-1.5 py-0.5 rounded-md text-xs font-mono">{stats.efficiencyScore}%</span> of today's workload. Let's finish strong!
                   </p>
                   
@@ -2195,17 +2208,17 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
                   </div>
                 </div>
 
-                <div className="w-24 h-24 flex items-center justify-center select-none">
+                <div className="hidden sm:flex w-20 h-20 md:w-24 md:h-24 items-center justify-center select-none">
                   {getTimeOfDayGreeting().icon === 'sun' ? (
-                    <Sun className="w-16 h-16 text-white animate-spin-slow opacity-60" />
+                    <Sun className="w-14 h-14 md:w-16 md:h-16 text-white animate-spin-slow opacity-60" />
                   ) : (
-                    <Moon className="w-16 h-16 text-white animate-pulse opacity-60" />
+                    <Moon className="w-14 h-14 md:w-16 md:h-16 text-white animate-pulse opacity-60" />
                   )}
                 </div>
               </div>
 
               {/* Statistics Grid */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
                 <div className="bg-white/80 border border-gray-100 rounded-2xl p-4 shadow-sm flex items-center justify-between dark:bg-[#112240] dark:border-gold-500/5 group hover:-translate-y-0.5 transition-transform">
                   <div>
                     <h4 className="text-xs text-gray-400 font-mono">Today's Total</h4>
@@ -2406,11 +2419,11 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
           {/* ================= VIEW: DAILY TASKS ================= */}
           {activeView === 'daily-tasks' && (
             <div className="animate-fade-in">
-              <div className="bg-white/85 dark:bg-[#112240] border border-gray-200/50 dark:border-gold-500/5 p-6 rounded-2xl shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-slate-800 pb-4 mb-4">
-                  <h3 className="font-serif font-bold text-xl tracking-widest text-[#C59B27] uppercase">DAILY TASKS TRACKER</h3>
-                  <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-                    <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap sm:flex-nowrap">
+              <div className="bg-white/85 dark:bg-[#112240] border border-gray-200/50 dark:border-gold-500/5 p-3.5 sm:p-6 rounded-2xl shadow-sm">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-gray-100 dark:border-slate-800 pb-4 mb-4">
+                  <h3 className="font-serif font-bold text-lg sm:text-xl tracking-widest text-[#C59B27] uppercase">DAILY TASKS TRACKER</h3>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto sm:flex-wrap">
                       <span className="text-[11px] font-mono text-gray-400 dark:text-gray-300 whitespace-nowrap">Sort by:</span>
                       <select
                         value={dailySortBy}
@@ -2506,11 +2519,11 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
           {/* ================= VIEW: MONTHLY TASKS ================= */}
           {activeView === 'monthly-tasks' && (
             <div className="animate-fade-in">
-              <div className="bg-white/85 dark:bg-[#112240] border border-gray-200/50 dark:border-gold-500/5 p-6 rounded-2xl shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-slate-800 pb-4 mb-4">
-                  <h3 className="font-serif font-bold text-xl tracking-widest text-[#C59B27] uppercase">Monthly Milestones</h3>
-                  <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-                    <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap sm:flex-nowrap">
+              <div className="bg-white/85 dark:bg-[#112240] border border-gray-200/50 dark:border-gold-500/5 p-3.5 sm:p-6 rounded-2xl shadow-sm">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-gray-100 dark:border-slate-800 pb-4 mb-4">
+                  <h3 className="font-serif font-bold text-lg sm:text-xl tracking-widest text-[#C59B27] uppercase">Monthly Milestones</h3>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto sm:flex-wrap">
                       <span className="text-[11px] font-mono text-gray-400 dark:text-gray-300 whitespace-nowrap">Sort by:</span>
                       <select
                         value={monthlySortBy}
@@ -2601,11 +2614,11 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
           {/* ================= VIEW: YEARLY TASKS ================= */}
           {activeView === 'yearly-tasks' && (
             <div className="animate-fade-in">
-              <div className="bg-white/85 dark:bg-[#112240] border border-gray-200/50 dark:border-gold-500/5 p-6 rounded-2xl shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-slate-800 pb-4 mb-4">
-                  <h3 className="font-serif font-bold text-xl tracking-widest text-[#C59B27] uppercase">Yearly Tasks</h3>
-                  <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-                    <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap sm:flex-nowrap">
+              <div className="bg-white/85 dark:bg-[#112240] border border-gray-200/50 dark:border-gold-500/5 p-3.5 sm:p-6 rounded-2xl shadow-sm">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-gray-100 dark:border-slate-800 pb-4 mb-4">
+                  <h3 className="font-serif font-bold text-lg sm:text-xl tracking-widest text-[#C59B27] uppercase">Yearly Tasks</h3>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto sm:flex-wrap">
                       <span className="text-[11px] font-mono text-gray-400 dark:text-gray-300 whitespace-nowrap">Sort by:</span>
                       <select
                         value={yearlySortBy}
@@ -2712,9 +2725,9 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
           {/* ================= VIEW: COMPLETED TASKS (ARCHIVE FOLDER) ================= */}
           {activeView === 'completed-tasks' && (
             <div className="animate-fade-in space-y-6">
-              <div className="bg-white/85 dark:bg-[#112240] border border-gray-200/50 dark:border-gold-500/5 p-6 rounded-2xl shadow-sm">
+              <div className="bg-white/85 dark:bg-[#112240] border border-gray-200/50 dark:border-gold-500/5 p-3.5 sm:p-6 rounded-2xl shadow-sm">
                 {/* Header Bar */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 dark:border-slate-800 pb-4 mb-4">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-gray-100 dark:border-slate-800 pb-4 mb-4">
                   <div>
                     <div className="flex items-center gap-2.5">
                       <div className="p-2.5 bg-emerald-500/10 rounded-xl text-emerald-500">
@@ -2912,8 +2925,8 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
 
       {/* MODAL: Lightning Quick Add Task */}
       {quickAddModal.open && (
-        <div className="fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white dark:bg-[#112240] border border-gray-250 dark:border-gold-500/10 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+        <div className="fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in">
+          <div className="bg-white dark:bg-[#112240] border border-gray-250 dark:border-gold-500/10 rounded-2xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto custom-scrollbar p-4 sm:p-6 shadow-2xl relative">
             <button 
               onClick={() => { setQuickAddModal({ open: false, type: 'daily' }); setEditTask(null); }}
               className="absolute right-4 top-4 text-gray-400 hover:text-gray-600 dark:hover:text-gold-500 cursor-pointer"
@@ -2939,8 +2952,8 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
 
       {/* MODAL: Task Details Inspector */}
       {detailModalTask && (
-        <div className="fixed inset-0 bg-black/60 z-[999] flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white dark:bg-[#112240] border border-gray-200 dark:border-gold-500/10 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+        <div className="fixed inset-0 bg-black/60 z-[999] flex items-center justify-center p-3 sm:p-4 animate-fade-in">
+          <div className="bg-white dark:bg-[#112240] border border-gray-200 dark:border-gold-500/10 rounded-2xl max-w-md w-full max-h-[92dvh] overflow-y-auto custom-scrollbar p-4 sm:p-6 shadow-2xl relative">
             <button 
               onClick={() => setDetailModalTask(null)}
               className="absolute right-4 top-4 text-gray-400 hover:text-gray-600 dark:hover:text-gold-500 cursor-pointer"
@@ -3139,18 +3152,93 @@ Keep answers clear, highly conversational (2-3 sentences max) and encouraging. A
         </div>
       )}
 
+      {/* ================= MOBILE BOTTOM NAVIGATION BAR ================= */}
+      <nav className="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0B1F3A]/95 backdrop-blur-md border-t border-gray-200/80 dark:border-gold-500/15 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.06)] select-none">
+        <div className="grid grid-cols-5 items-center h-16 px-1">
+          <button
+            type="button"
+            onClick={() => { setView('dashboard'); setMobileSidebarOpen(false); }}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
+              activeView === 'dashboard' ? 'text-[#C59B27] font-bold' : 'text-gray-500 dark:text-gray-400'
+            }`}
+          >
+            <LayoutDashboard className="w-5 h-5" />
+            <span className="text-[10px]">Home</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setView('daily-tasks'); setMobileSidebarOpen(false); }}
+            className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
+              activeView === 'daily-tasks' ? 'text-[#C59B27] font-bold' : 'text-gray-500 dark:text-gray-400'
+            }`}
+          >
+            <div className="relative">
+              <Calendar className="w-5 h-5" />
+              {tasks.filter(t => t.type === 'daily' && t.status === 'Pending').length > 0 && (
+                <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 bg-[#C59B27] text-white text-[9px] font-mono font-bold rounded-full flex items-center justify-center">
+                  {tasks.filter(t => t.type === 'daily' && t.status === 'Pending').length}
+                </span>
+              )}
+            </div>
+            <span className="text-[10px]">Daily</span>
+          </button>
+
+          <div className="flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                let defaultType: 'daily' | 'monthly' | 'yearly' = 'daily';
+                if (activeView === 'monthly-tasks') defaultType = 'monthly';
+                else if (activeView === 'yearly-tasks') defaultType = 'yearly';
+                setQuickAddModal({ open: true, type: defaultType });
+              }}
+              className="w-12 h-12 -mt-5 bg-[#C59B27] hover:bg-[#A8801B] text-white rounded-full shadow-lg shadow-amber-500/30 flex items-center justify-center active:scale-95 transition-transform cursor-pointer border-4 border-white dark:border-[#0B1F3A]"
+              aria-label="Quick Add Task"
+            >
+              <Plus className="w-6 h-6" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => { setView('calendar'); setMobileSidebarOpen(false); }}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
+              activeView === 'calendar' ? 'text-[#C59B27] font-bold' : 'text-gray-500 dark:text-gray-400'
+            }`}
+          >
+            <CalendarIcon className="w-5 h-5" />
+            <span className="text-[10px]">Calendar</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen(true)}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
+              activeView === 'monthly-tasks' || activeView === 'yearly-tasks' || activeView === 'completed-tasks'
+                ? 'text-[#C59B27] font-bold'
+                : 'text-gray-500 dark:text-gray-400'
+            }`}
+          >
+            <Menu className="w-5 h-5" />
+            <span className="text-[10px]">More</span>
+          </button>
+        </div>
+      </nav>
+
       {/* ================= FLOATING ACTION BUTTON: AI CHAT ASSISTANT ================= */}
       <button 
+        id="ai-chat-fab"
         onClick={() => setAiChatOpen(!aiChatOpen)}
-        className="fixed bottom-6 right-6 z-[999] w-14 h-14 bg-gradient-to-br from-gold-500 to-amber-500 text-white rounded-full shadow-lg hover:shadow-xl active:scale-95 transition-all flex items-center justify-center cursor-pointer select-none"
+        className="fixed bottom-20 md:bottom-6 right-3 sm:right-6 z-[999] w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-gold-500 to-amber-500 text-white rounded-full shadow-lg hover:shadow-xl active:scale-95 transition-all flex items-center justify-center cursor-pointer select-none"
         title="AI Assistant Chat"
       >
-        <Sparkles className="w-6 h-6 animate-pulse" />
+        <Sparkles className="w-5 h-5 md:w-6 md:h-6 animate-pulse" />
       </button>
 
       {/* AI Chat Drawer Panel */}
       {aiChatOpen && (
-        <div className="fixed bottom-24 right-6 z-[999] w-[calc(100vw-3rem)] max-w-sm h-[28rem] bg-white dark:bg-[#112240] border border-gray-200 dark:border-gold-500/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-scale">
+        <div id="ai-chat-panel" className="fixed bottom-34 md:bottom-24 right-3 sm:right-6 z-[999] w-[calc(100vw-1.5rem)] sm:w-[calc(100vw-3rem)] max-w-sm h-[min(28rem,calc(100dvh-10rem))] bg-white dark:bg-[#112240] border border-gray-200 dark:border-gold-500/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-scale">
           <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-gold-500 to-amber-500 text-slate-900 flex-shrink-0">
             <h4 className="font-display font-bold text-sm flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-slate-900" />

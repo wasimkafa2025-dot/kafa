@@ -346,8 +346,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   };
 
   return (
-    <div className="bg-white/80 dark:bg-[#112240]/80 border border-gray-200/50 dark:border-gold-500/5 p-6 rounded-2xl shadow-sm space-y-6">
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-gray-100 dark:border-gold-500/5 pb-6 mb-2">
+    <div className="bg-white/80 dark:bg-[#112240]/80 border border-gray-200/50 dark:border-gold-500/5 p-3.5 sm:p-6 rounded-2xl shadow-sm space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 border-b border-gray-100 dark:border-gold-500/5 pb-4 sm:pb-6 mb-2">
         <div className="flex items-center gap-3">
           <CalendarDays className="w-7 h-7 text-[#C59B27] dark:text-gold-500" />
           <div>

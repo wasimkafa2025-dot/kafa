@@ -165,7 +165,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         <div className="flex items-center gap-3.5 min-w-0 flex-1">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className={`font-sans font-bold text-base ${textStyle} truncate`}>
+              <h4 className={`font-sans font-bold text-sm sm:text-base ${textStyle} break-words line-clamp-2 sm:line-clamp-none`}>
                 {t.task}
               </h4>
               {isDueNow && !isCompleted && (

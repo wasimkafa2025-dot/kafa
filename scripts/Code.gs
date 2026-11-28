@@ -226,12 +226,22 @@ function applyRowFormatting(sheet, startRow, numRows) {
  */
 
 /**
+ * 🌟 FUNCTION សម្រាប់ចុច RUN ក្នុង Apps Script Editor ដើម្បីផ្តល់សិទ្ធិ (Authorize) ផ្ញើសារ Telegram
+ * សូមជ្រើសរើស function នេះ រួចចុច Run (▷) ម្តង ដើម្បីឱ្យ Google បើកសិទ្ធិ UrlFetchApp (External Request)
+ */
+function testTelegramInEditor() {
+  var result = sendTelegramMessage("🔔 សួស្តីលោក កាហ្វា! នេះជាសារតេស្តផ្ញើចេញពី Google Apps Script Cloud ដោយជោគជ័យ ១០០%!");
+  Logger.log("Result: " + JSON.stringify(result));
+  return result;
+}
+
+/**
  * មុខងារផ្ញើសារទៅកាន់ Telegram Bot ដោយផ្ទាល់តាមរយៈ UrlFetchApp របស់ Google Cloud
  */
 function sendTelegramMessage(text) {
   if (!TELEGRAM_CONFIG.BOT_TOKEN || !TELEGRAM_CONFIG.CHAT_ID) {
     Logger.log("⚠️ Telegram Bot Token or Chat ID not configured.");
-    return false;
+    return { success: false, error: "Missing Bot Token or Chat ID" };
   }
   
   var url = "https://api.telegram.org/bot" + TELEGRAM_CONFIG.BOT_TOKEN + "/sendMessage";
@@ -254,10 +264,17 @@ function sendTelegramMessage(text) {
     var statusCode = response.getResponseCode();
     var responseText = response.getContentText();
     Logger.log("Telegram API Response (" + statusCode + "): " + responseText);
-    return statusCode === 200;
+    return {
+      success: statusCode === 200,
+      statusCode: statusCode,
+      response: responseText
+    };
   } catch (err) {
     Logger.log("❌ Error calling Telegram API: " + err.toString());
-    return false;
+    return {
+      success: false,
+      error: err.toString()
+    };
   }
 }
 
@@ -383,8 +400,8 @@ function checkAndSendScheduledReminders() {
                     "━━━━━━━━━━━━━━━━━━━━\n" +
                     "🤖 <i>សារជូនដំណឹងស្វ័យប្រវត្តិតាម Cloud (២៤/៧ ទោះបីមិនបានបើកប្រព័ន្ធ)</i>";
 
-          var ok = sendTelegramMessage(msg);
-          if (ok) {
+          var res = sendTelegramMessage(msg);
+          if (res && res.success) {
             scriptProperties.setProperty(notifKey24h, new Date().toISOString());
             sentCount++;
             logs.push("Sent 24h reminder for: " + taskTitle);
@@ -412,8 +429,8 @@ function checkAndSendScheduledReminders() {
                      "━━━━━━━━━━━━━━━━━━━━\n" +
                      "🤖 <i>សារជូនដំណឹងស្វ័យប្រវត្តិតាម Cloud (២៤/៧)</i>";
 
-          var ok2 = sendTelegramMessage(msg2);
-          if (ok2) {
+          var res2 = sendTelegramMessage(msg2);
+          if (res2 && res2.success) {
             scriptProperties.setProperty(notifKeyImminent, new Date().toISOString());
             sentCount++;
             logs.push("Sent imminent reminder for: " + taskTitle);
@@ -805,7 +822,7 @@ function doGet(e) {
 
   // 4. តេស្ត Telegram Bot ផ្ទាល់ពី Google Cloud
   if (action === "testTelegram" || action === "test_telegram") {
-    var ok = sendTelegramMessage(
+    var testRes = sendTelegramMessage(
       "🔔 <b>តេស្តការតភ្ជាប់ពី Google Cloud Backend (២៤/៧)</b>\n" +
       "━━━━━━━━━━━━━━━━━━━━\n" +
       "✅ ការតភ្ជាប់ទៅកាន់ Bot <b>" + TELEGRAM_CONFIG.BOT_NAME + "</b> ដំណើរការល្អ ១០០%!\n" +
@@ -814,8 +831,11 @@ function doGet(e) {
       "<i>ប្រព័ន្ធដំណើរការលើ Google Cloud ស្វ័យប្រវត្តិក្លោដ</i>"
     );
     return createJsonResponse({
-      success: ok,
-      message: ok ? "Telegram message sent successfully" : "Failed to send Telegram message"
+      success: testRes.success,
+      statusCode: testRes.statusCode,
+      response: testRes.response,
+      error: testRes.error,
+      message: testRes.success ? "Telegram message sent successfully" : ("Failed: " + (testRes.error || testRes.response))
     });
   }
 
